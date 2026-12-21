@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inter Scholar Pro — JAMB Pro CBT, Lessons & Gamified Learning App</title>
+<meta name="description" content="Inter Scholar Pro is an all-in-one JAMB, WAEC, NECO, GCSE, SAT & University CBT practice, interactive lesson, and gamified learning web app powered by Inter Engine & Inter Trick. Features multi-account auto-save, diagrams, daily plans, floating calculator, and offline support.">
+<meta name="keywords" content="Inter Scholar Pro, JAMB Pro CBT, WAEC, NECO, GCSE, SAT, study app, online quiz, practice test, Physics, Mathematics, Chemistry, Biology, Inter Trick, Inter Engine, XX.1, Joseph Joshua">
+<meta name="author" content="XX.1 ft Joseph Joshua — Inter Engine">
+<meta property="og:title" content="Inter Scholar Pro — JAMB Pro CBT & Gamified Learning">
+<meta property="og:description" content="Master every subject in the world with CBT exams, interactive lessons, SVG diagrams, gamified missions, daily plans, and built-in calculator.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1024">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-a: #090d20;
+    --bg-b: #151e45;
+    --accent: #7c5cff;
+    --accent2: #00d4ff;
+    --card: rgba(17, 24, 48, 0.84);
+    --border: rgba(255, 255, 255, 0.11);
+    --text: #eef2ff;
+    --muted: #9ba8ca;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg-a), var(--bg-b));
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 1.2s ease;
+  }
+
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-weight: 700;
+    transition: transform .15s ease, filter .2s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* Splash Screen */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at 50% 30%, #1c2459, #060917 70%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo {
+    width: 92px; height: 92px; border-radius: 26px;
+    background: linear-gradient(135deg, #7c5cff, #00d4ff);
+    display: grid; place-items: center; font-size: 40px; font-weight: 900;
+    box-shadow: 0 0 60px rgba(124, 92, 255, 0.55);
+    animation: pulseGlow 2s infinite ease-in-out;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(124,92,255,.45); }
+    50% { transform: scale(1.05); box-shadow: 0 0 75px rgba(0,212,255,.55); }
+  }
+  .loader-bar {
+    width: 220px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12);
+    overflow: hidden; margin-top: 22px;
+  }
+  .loader-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #7c5cff, #00d4ff);
+    animation: loadProgress 1.9s ease forwards;
+  }
+  @keyframes loadProgress { to { width: 100%; } }
+
+  /* Views */
+  .view { display: none; animation: fadeUp .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Mobile bottom nav & Desktop sidebar */
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(124,92,255,.28), rgba(0,212,255,.12));
+    color: #fff;
+    border-color: rgba(124,92,255,.5);
+  }
+
+  /* Movie Credits Roll */
+  .credits-viewport {
+    height: 62vh; overflow: hidden; position: relative;
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+  }
+  .credits-roll {
+    position: absolute; width: 100%; text-align: center;
+    animation: rollCredits 24s linear infinite;
+    padding-top: 100%;
+  }
+  @keyframes rollCredits {
+    0% { transform: translateY(0%); }
+    100% { transform: translateY(-100%); }
+  }
+
+  /* Floating Calculator */
+  #calcWidget {
+    position: fixed; right: 16px; bottom: 82px; z-index: 60;
+    width: 300px; max-width: calc(100vw - 24px);
+    transition: all .2s ease;
+  }
+  #calcWidget.minimized { width: auto; }
+  #calcWidget.minimized .calc-body { display: none; }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+  /* Mobile spacing */
+  @media (max-width: 1023px) {
+    .main-pad { padding-bottom: 112px; }
+  }
+  @media (min-width: 1024px) {
+    #calcWidget { bottom: 60px; right: 24px; }
+  }
+</style>
+</head>
+<body class="text-slate-100">
+
+<!-- =========================================================
+     1. LOADING SPLASH SCREEN
+========================================================= -->
+<div id="splash">
+  <div class="splash-logo">IS</div>
+  <h1 class="text-3xl sm:text-4xl font-black tracking-tight mt-6 text-center px-4">
+    Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-300">Inter Scholar Pro</span>
+  </h1>
+  <p class="text-slate-400 mt-2 text-sm sm:text-base">JAMB Pro CBT • Lessons • Game Mode</p>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <p class="mt-6 text-xs tracking-[0.28em] uppercase text-slate-400 font-semibold">Powered by Inter Trick</p>
+</div>
+
+<!-- =========================================================
+     2. APP SHELL
+========================================================= -->
+<div class="flex min-h-screen">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden lg:flex lg:flex-col w-64 fixed inset-y-0 left-0 glass border-r border-white/10 p-4 z-30">
+    <div class="flex items-center gap-3 px-2 py-2 mb-5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 grid place-items-center font-black text-lg shadow-lg">IS</div>
+      <div>
+        <div class="font-extrabold text-base leading-tight">Inter Scholar <span class="text-cyan-300 text-xs align-top">PRO</span></div>
+        <div class="text-[11px] text-slate-400">Powered by Inter Engine</div>
+      </div>
+    </div>
+
+    <div class="text-[10px] uppercase tracking-widest text-slate-400 px-3 mb-2">Study & CBT</div>
+    <nav class="space-y-1 flex-1 overflow-y-auto">
+      <button data-nav="dashboard" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">🏠 Dashboard</button>
+      <button data-nav="quiz" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">📝 Quiz / CBT Exam</button>
+      <button data-nav="lessons" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">📚 Lessons & Diagrams</button>
+      <button data-nav="game" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">🎮 Game Mode</button>
+      <button data-nav="market" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">🛒 Market / Shop</button>
+      <button data-nav="plan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">📅 Daily Study Plan</button>
+
+      <div class="text-[10px] uppercase tracking-widest text-slate-400 px-3 pt-4 mb-2">Account & System</div>
+      <button data-nav="accounts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">👥 Profiles & Accounts</button>
+      <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">⚙️ Settings</button>
+      <button data-nav="about" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:bg-white/5 transition">ℹ️ About & Credits</button>
+    </nav>
+
+    <div class="mt-3 p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="text-slate-400">Auto-Save</span>
+        <span id="sidebarSaveDot" class="text-emerald-400 font-semibold">● Active</span>
+      </div>
+      <div class="mt-1.5 text-slate-300 truncate">User: <b id="sideUser">Guest</b></div>
+    </div>
+  </aside>
+
+  <!-- MAIN COLUMN -->
+  <div class="flex-1 lg:ml-64 flex flex-col min-h-screen w-full">
+
+    <!-- TOP HEADER BAR -->
+    <header class="sticky top-0 z-20 glass border-b border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 grid place-items-center font-black text-xs shrink-0">IS</div>
+        <div class="truncate">
+          <div class="font-bold text-sm sm:text-base truncate flex items-center gap-2">
+            <span id="headerTitle">Dashboard</span>
+            <span id="proBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold">v2.0 UPDATED</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate">
+            Active User: <b id="topUser" class="text-cyan-300">Guest</b> • <span id="topAgeGroup">Scholar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+          🪙 <span id="topCoins">100</span>
+        </div>
+        <button onclick="toggleCalc(false)" title="Open Calculator & Note" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold">🧮</button>
+        <button onclick="openNotifDrawer()" title="Notifications" class="relative px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold">
+          🔔
+          <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] font-bold grid place-items-center">2</span>
+        </button>
+        <button onclick="showView('accounts')" class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 font-bold text-xs grid place-items-center" id="topAvatar">G</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 sm:p-6 main-pad max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- =====================================================
+           VIEW: DASHBOARD
+      ====================================================== -->
+      <section id="view-dashboard" class="view active space-y-5">
+        <div class="glass rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30 mb-2">
+              🚀 Inter Engine CBT • Opens: <span id="dashOpens">1</span>/30
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight" id="dashGreeting">Welcome, Scholar!</h2>
+            <p class="text-slate-300 text-sm mt-1" id="ageAdvice">Ready to crush your exams today? Pick a curriculum, take a lesson, or launch a mission.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="showView('quiz')" class="btn-primary px-4 py-2.5 rounded-xl text-sm">Start CBT Exam</button>
+            <button onclick="showView('game')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold">🎮 Play Missions</button>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400 uppercase tracking-wider">Coins</div>
+            <div class="text-2xl font-black text-amber-300 mt-1">🪙 <span id="statCoins">100</span></div>
+            <div class="text-[11px] text-slate-400 mt-1">Spend in Market</div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400 uppercase tracking-wider">XP / Level</div>
+            <div class="text-2xl font-black text-cyan-300 mt-1"><span id="statXp">0</span> XP</div>
+            <div class="text-[11px] text-slate-400 mt-1">Level <span id="statLevel">1</span></div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400 uppercase tracking-wider">Quizzes Taken</div>
+            <div class="text-2xl font-black text-violet-300 mt-1" id="statQuizzes">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Avg: <span id="statAvg">0%</span></div>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <div class="text-xs text-slate-400 uppercase tracking-wider">Session Break</div>
+            <div class="text-2xl font-black text-emerald-300 mt-1" id="sessionTimerDisplay">30:00</div>
+            <div class="text-[11px] text-slate-400 mt-1">1-min break at 00:00</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">📅 Today's Focus</h3>
+              <button onclick="showView('plan')" class="text-xs text-cyan-300 hover:underline">View All</button>
+            </div>
+            <div id="dashPlanPreview" class="space-y-2 text-sm"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">🕘 Recent Quiz History</h3>
+              <button onclick="showView('quiz')" class="text-xs text-cyan-300 hover:underline">New Quiz</button>
+            </div>
+            <div id="dashHistoryPreview" class="space-y-2 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: QUIZ / CBT EXAM
+      ====================================================== -->
+      <section id="view-quiz" class="view space-y-5">
+        <!-- Setup Card -->
+        <div id="quizSetupCard" class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black">📝 CBT Exam & Practice Setup</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Choose curriculum, subject, topic, difficulty, question count (10–50+), mode, and timer.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <label class="block text-xs">
+              <span class="text-slate-400">Curriculum / Standard</span>
+              <select id="qCurriculum" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+                <option>JAMB</option><option>WAEC</option><option>NECO</option>
+                <option>GCSE</option><option>SAT</option><option>University</option><option>General World</option>
+              </select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Class Level</span>
+              <select id="qClass" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+                <option>SS3</option><option>SS2</option><option>SS1</option>
+                <option>JSS3</option><option>JSS2</option><option>JSS1</option>
+                <option>Primary</option><option>University / Adult</option>
+              </select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Difficulty</span>
+              <select id="qDifficulty" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+                <option value="Easy">Easy</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Subject (All World Subjects)</span>
+              <select id="qSubject" onchange="populateTopics()" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none"></select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Topic / Chapter</span>
+              <select id="qTopic" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none"></select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Mode</span>
+              <select id="qMode" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+                <option value="practice">Practice Mode (Instant Answer + Explain)</option>
+                <option value="test">Test / Exam Mode (Timer + End Score)</option>
+              </select>
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Number of Questions (10–50)</span>
+              <input id="qCount" type="number" min="10" max="50" value="10" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+            </label>
+
+            <label class="block text-xs">
+              <span class="text-slate-400">Time Limit (minutes, Test Mode)</span>
+              <input id="qMinutes" type="number" min="1" max="120" value="10" class="mt-1 w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="startQuiz()" class="btn-primary px-6 py-3 rounded-xl text-sm">🚀 Launch Quiz</button>
+            <button onclick="startQuickShortTest()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold">⚡ 5-Question Short Test</button>
+          </div>
+        </div>
+
+        <!-- Active Quiz Runner -->
+        <div id="quizRunnerCard" class="hidden glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div>
+              <span id="runBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30">Practice Mode</span>
+              <div class="text-xs text-slate-400 mt-1.5" id="runMeta">Mathematics • Algebra</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="runTimerWrap" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 font-mono font-bold text-sm">⏱ <span id="runTimer">10:00</span></div>
+              <button onclick="useFiftyFifty()" title="50/50 Power-up" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">50/50 (<span id="runHints">0</span>)</button>
+              <button onclick="submitQuiz(false)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">Submit</button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="runProgress" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style="width:10%"></div>
+          </div>
+
+          <div>
+            <div class="text-xs text-slate-400 mb-1" id="runQIndex">Question 1 of 10</div>
+            <h3 class="text-lg sm:text-xl font-bold leading-snug" id="runQText">Question text goes here</h3>
+          </div>
+
+          <div id="runOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+          <div id="runExplainBox" class="hidden rounded-xl p-4 bg-white/5 border border-white/15 text-sm"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold">← Prev</button>
+            <button onclick="nextQuestion()" id="nextQBtn" class="btn-primary px-5 py-2 rounded-xl text-sm">Next →</button>
+          </div>
+        </div>
+
+        <!-- Quiz Result Card -->
+        <div id="quizResultCard" class="hidden glass rounded-2xl p-6 space-y-5">
+          <div class="text-center">
+            <div id="resBadge" class="inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3">PASS</div>
+            <h2 class="text-3xl sm:text-4xl font-black" id="resScore">8 / 10 (80%)</h2>
+            <p class="text-slate-300 text-sm mt-1" id="resSummary">Great job! You earned coins and XP.</p>
+          </div>
+          <div id="resReview" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          <div class="flex justify-center gap-3">
+            <button onclick="resetQuizUI()" class="btn-primary px-6 py-2.5 rounded-xl text-sm">Back to Setup</button>
+            <button onclick="showView('dashboard')" class="px-6 py-2.5 rounded-xl bg-white/10 text-sm font-semibold">Dashboard</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: LESSONS & DIAGRAMS
+      ====================================================== -->
+      <section id="view-lessons" class="view space-y-5">
+        <div class="glass rounded-2xl p-5">
+          <h2 class="text-xl sm:text-2xl font-black">📚 Interactive Lessons & SVG Diagrams</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Study chapter-by-chapter with clear diagrams, then take the 5-question short test right after each lesson.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="lessonCards"></div>
+
+        <div id="lessonReader" class="hidden glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="lrTag" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300">Physics • Chapter 1</span>
+              <h3 id="lrTitle" class="text-2xl font-black mt-2">Newton's Laws of Motion</h3>
+            </div>
+            <button onclick="$('lessonReader').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs">Close</button>
+          </div>
+          <div id="lrDiagram" class="rounded-2xl bg-slate-950/70 border border-white/10 p-4 grid place-items-center overflow-x-auto"></div>
+          <div id="lrBody" class="text-sm text-slate-200 leading-relaxed space-y-2"></div>
+          <button onclick="takeLessonShortTest()" class="btn-primary px-5 py-3 rounded-xl text-sm">⚡ Take 5-Question Short Test</button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: GAME MODE (MISSIONS)
+      ====================================================== -->
+      <section id="view-game" class="view space-y-5">
+        <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black">🎮 Mission Game Mode</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Pass missions to earn coins & XP. Retrying after a loss costs 15 coins. Leaving & re-entering renews low coins to 60!</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 font-black">
+            🪙 <span id="gameCoins">100</span> Coins
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="missionGrid"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: MARKET / SHOP
+      ====================================================== -->
+      <section id="view-market" class="view space-y-5">
+        <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black">🛒 Scholar Market</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Use your earned coins to buy 50/50 hints, extra time, Pro themes, and badges.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 font-black">
+            🪙 <span id="marketCoins">100</span> Coins
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="marketGrid"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: DAILY STUDY PLAN
+      ====================================================== -->
+      <section id="view-plan" class="view space-y-5">
+        <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black">📅 Daily Study Plan</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Check off each day's target. Progress auto-saves to your account.</p>
+          </div>
+          <button onclick="addCustomPlan()" class="btn-primary px-4 py-2 rounded-xl text-xs">+ Add Custom Day</button>
+        </div>
+        <div id="planList" class="space-y-3"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: ACCOUNTS & PROFILES
+      ====================================================== -->
+      <section id="view-accounts" class="view space-y-5">
+        <div class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+          <h2 class="text-xl sm:text-2xl font-black">👥 Multi-Account Manager</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Create multiple profiles. Each account stores its own coins, progress, notes, quiz history, and settings independently.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="accName" placeholder="Username (required)" class="rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+            <input id="accAge" type="number" min="5" max="100" placeholder="Age (e.g. 17)" class="rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+            <input id="accPass" type="password" placeholder="Password (optional)" class="rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2.5 text-sm outline-none">
+          </div>
+          <button onclick="createAccount()" class="btn-primary px-5 py-2.5 rounded-xl text-sm">+ Create Account</button>
+        </div>
+
+        <div id="accountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: SETTINGS
+      ====================================================== -->
+      <section id="view-settings" class="view space-y-5">
+        <div class="glass rounded-2xl p-5 sm:p-6 space-y-5">
+          <h2 class="text-xl sm:text-2xl font-black">⚙️ Settings & Customization</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+              <div class="font-bold text-sm">🎨 Background Color & Themes</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="applyTheme('default')" class="px-3 py-1.5 rounded-lg bg-violet-600 text-xs font-bold">Cosmic</button>
+                <button onclick="applyTheme('emerald')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">Emerald</button>
+                <button onclick="applyTheme('crimson')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-xs font-bold">Crimson</button>
+                <button onclick="applyTheme('ocean')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-xs font-bold">Ocean</button>
+              </div>
+              <label class="flex items-center gap-3 text-xs text-slate-300 pt-1">
+                <span>Custom Color:</span>
+                <input type="color" id="customBgColor" value="#151e45" onchange="setCustomBg(this.value)" class="w-10 h-8 rounded bg-transparent border-0 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between text-xs text-slate-200 pt-2">
+                <span>Background Color Slideshow</span>
+                <input type="checkbox" id="slideshowToggle" onchange="toggleSlideshow(this.checked)" class="w-4 h-4 accent-violet-500">
+              </label>
+            </div>
+
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+              <div class="font-bold text-sm">🔔 System & App Controls</div>
+              <label class="flex items-center justify-between text-xs text-slate-200">
+                <span>Sound Effects</span>
+                <input type="checkbox" id="soundToggle" checked onchange="toggleSound(this.checked)" class="w-4 h-4 accent-violet-500">
+              </label>
+              <div class="text-xs text-slate-400">App Open Count: <b id="setOpens" class="text-white">1</b> / 30</div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="openUpdateModal()" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">🚀 Simulate / Run Update</button>
+                <button onclick="triggerBreakOverlay()" class="px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">☕ Test 1-Min Break</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-rose-300">Danger Zone — Reset Progress</div>
+              <div class="text-xs text-slate-400">Clears current account's quiz history, coins, notes, and daily plan.</div>
+            </div>
+            <button onclick="resetCurrentAccountData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Reset Account Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW: ABOUT, SUPPORT & MOVIE CREDITS
+      ====================================================== -->
+      <section id="view-about" class="view space-y-5">
+        <div class="glass rounded-2xl p-6 space-y-4">
+          <h2 class="text-2xl font-black">ℹ️ About Inter Scholar Pro</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Inter Scholar Pro is an all-in-one JAMB Pro CBT, interactive lesson, and gamified learning web application built for both Android mobile and PC desktop. Everything auto-saves directly in your browser.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+              <div class="text-xs text-slate-400 uppercase">Creator</div>
+              <div class="font-bold mt-1">Created by XX.1 ft Joseph Joshua</div>
+              <div class="text-xs text-cyan-300 mt-1">Powered by Inter Engine</div>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+              <div class="text-xs text-slate-400 uppercase">Contact & Support</div>
+              <div class="font-bold mt-1">blessdung2010@gmail.com</div>
+              <div class="text-xs text-slate-400 mt-1">Powered by Inter Trick</div>
+            </div>
+          </div>
+          <button onclick="openCredits()" class="btn-primary px-5 py-3 rounded-xl text-sm">🎬 Watch Movie-Style End Credits</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM FOOTER BAR (shows username at bottom) -->
+    <footer class="hidden lg:flex items-center justify-between px-6 py-3 glass border-t border-white/10 text-xs text-slate-400">
+      <div>Inter Scholar Pro • Created by <b class="text-slate-200">XX.1 ft Joseph Joshua</b> • Powered by Inter Engine</div>
+      <div>Signed in as: <b id="bottomUser" class="text-cyan-300">Guest</b> • Auto-saved</div>
+    </footer>
+  </div>
+</div>
+
+<!-- =========================================================
+     MOBILE BOTTOM NAVIGATION
+========================================================= -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10 px-2 pt-1.5 pb-2">
+  <div class="grid grid-cols-5 gap-1">
+    <button data-nav="dashboard" class="nav-btn active flex flex-col items-center py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">🏠<span>Home</span></button>
+    <button data-nav="quiz" class="nav-btn flex flex-col items-center py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">📝<span>CBT</span></button>
+    <button data-nav="lessons" class="nav-btn flex flex-col items-center py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">📚<span>Lessons</span></button>
+    <button data-nav="game" class="nav-btn flex flex-col items-center py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">🎮<span>Game</span></button>
+    <button data-nav="settings" class="nav-btn flex flex-col items-center py-1.5 rounded-xl border border-transparent text-[10px] text-slate-300">⚙️<span>More</span></button>
+  </div>
+  <div class="text-[10px] text-center text-slate-400 mt-1">
+    User: <b id="mobileBottomUser" class="text-cyan-300">Guest</b> • XX.1 ft Joseph Joshua
+  </div>
+</nav>
+
+<!-- =========================================================
+     FLOATING MINIMIZABLE CALCULATOR & SCRATCHPAD NOTE
+========================================================= -->
+<div id="calcWidget" class="minimized glass rounded-2xl shadow-2xl border border-white/15 overflow-hidden">
+  <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white/5 cursor-pointer" onclick="toggleCalc()">
+    <span class="text-xs font-bold">🧮 Calc & Note</span>
+    <span id="calcToggleIcon" class="text-xs text-cyan-300">▲ Open</span>
+  </div>
+  <div class="calc-body p-3 space-y-2.5">
+    <input id="calcDisplay" readonly value="0" class="w-full rounded-xl bg-slate-950/90 border border-white/10 px-3 py-2 text-right font-mono text-base outline-none">
+    <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+      <button onclick="calcKey('C')" class="py-2 rounded-lg bg-rose-500/20 text-rose-300">C</button>
+      <button onclick="calcKey('(')" class="py-2 rounded-lg bg-white/10">(</button>
+      <button onclick="calcKey(')')" class="py-2 rounded-lg bg-white/10">)</button>
+      <button onclick="calcKey('/')" class="py-2 rounded-lg bg-violet-500/30">÷</button>
+      <button onclick="calcKey('7')" class="py-2 rounded-lg bg-white/10">7</button>
+      <button onclick="calcKey('8')" class="py-2 rounded-lg bg-white/10">8</button>
+      <button onclick="calcKey('9')" class="py-2 rounded-lg bg-white/10">9</button>
+      <button onclick="calcKey('*')" class="py-2 rounded-lg bg-violet-500/30">×</button>
+      <button onclick="calcKey('4')" class="py-2 rounded-lg bg-white/10">4</button>
+      <button onclick="calcKey('5')" class="py-2 rounded-lg bg-white/10">5</button>
+      <button onclick="calcKey('6')" class="py-2 rounded-lg bg-white/10">6</button>
+      <button onclick="calcKey('-')" class="py-2 rounded-lg bg-violet-500/30">−</button>
+      <button onclick="calcKey('1')" class="py-2 rounded-lg bg-white/10">1</button>
+      <button onclick="calcKey('2')" class="py-2 rounded-lg bg-white/10">2</button>
+      <button onclick="calcKey('3')" class="py-2 rounded-lg bg-white/10">3</button>
+      <button onclick="calcKey('+')" class="py-2 rounded-lg bg-violet-500/30">+</button>
+      <button onclick="calcKey('0')" class="py-2 rounded-lg bg-white/10 col-span-2">0</button>
+      <button onclick="calcKey('.')" class="py-2 rounded-lg bg-white/10">.</button>
+      <button onclick="calcEval()" class="py-2 rounded-lg bg-emerald-500/30 text-emerald-300">=</button>
+    </div>
+    <div class="pt-1 border-t border-white/10">
+      <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+        <span>Quick Scratchpad Note</span>
+        <span id="noteSaveStatus" class="text-emerald-400">Saved</span>
+      </div>
+      <textarea id="calcNote" rows="2" oninput="saveScratchpad()" placeholder="Jot quick calculations or formulas..." class="w-full rounded-xl bg-slate-950/90 border border-white/10 px-2.5 py-2 text-xs outline-none resize-none"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     OVERLAYS & MODALS
+========================================================= -->
+<!-- Submitting Countdown Overlay (5..4..3..2..1..0 + 3s calc) -->
+<div id="submitOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md grid place-items-center p-6 text-center">
+  <div class="space-y-3">
+    <div id="submitOverlayTitle" class="text-2xl sm:text-3xl font-black text-amber-300">Submitting in...</div>
+    <div id="submitOverlayNum" class="text-7xl sm:text-8xl font-black text-white">5</div>
+    <p id="submitOverlaySub" class="text-sm text-slate-400">Preparing your CBT result...</p>
+  </div>
+</div>
+
+<!-- 30-Minute Break Overlay -->
+<div id="breakOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl grid place-items-center p-6 text-center">
+  <div class="glass rounded-3xl p-8 max-w-md w-full space-y-4">
+    <div class="text-5xl">☕</div>
+    <h2 class="text-2xl font-black">Time for a 1-Minute Break!</h2>
+    <p class="text-sm text-slate-300">You've been studying for 30 minutes. Rest your eyes, stretch, and drink some water.</p>
+    <div class="text-6xl font-black text-emerald-300 font-mono" id="breakCountdown">60</div>
+    <button onclick="endBreak()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">Resume Early</button>
+  </div>
+</div>
+
+<!-- 30-Opens Update Modal (10s MB Download, Zero Data Loss) -->
+<div id="updateModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md grid place-items-center p-4">
+  <div class="glass rounded-3xl p-6 max-w-md w-full space-y-4 text-center">
+    <div class="text-4xl">✨</div>
+    <h2 class="text-2xl font-black">Update Web Available!</h2>
+    <p class="text-sm text-slate-300">Inter Scholar Pro v2.0 brings fresh Pro gradient themes, enhanced speed, and zero loss of your saved data.</p>
+    <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+      <div id="updateBar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style="width:0%"></div>
+    </div>
+    <div class="text-xs font-mono text-cyan-300" id="updateStatus">Ready • 24.5 MB package</div>
+    <div class="flex gap-2 justify-center pt-1">
+      <button id="updateCloseBtn" onclick="$('updateModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">Later</button>
+      <button id="updateStartBtn" onclick="runAppUpdate()" class="btn-primary px-5 py-2 rounded-xl text-xs">Update Now (10s)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Movie Credits Modal -->
+<div id="creditsModal" class="hidden fixed inset-0 z-50 bg-black/95 grid place-items-center p-4">
+  <div class="max-w-lg w-full space-y-4">
+    <div class="credits-viewport rounded-2xl border border-white/10 bg-black/70">
+      <div class="credits-roll space-y-6 px-6 text-slate-200">
+        <div>
+          <div class="text-xs uppercase tracking-[0.35em] text-cyan-400">Inter Engine Presents</div>
+          <h2 class="text-3xl font-black mt-2">INTER SCHOLAR PRO</h2>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-widest text-slate-500">Created By</div>
+          <div class="text-xl font-bold mt-1">XX.1 ft Joseph Joshua</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-widest text-slate-500">Powered By</div>
+          <div class="text-lg font-bold mt-1">Inter Engine • Inter Trick</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-widest text-slate-500">Contact & Support</div>
+          <div class="text-base mt-1">blessdung2010@gmail.com</div>
+        </div>
+        <div class="pt-6 text-sm text-slate-400">
+          Thank you for learning, practicing, and growing with Inter Scholar Pro.<br>Keep chasing greatness!
+        </div>
+      </div>
+    </div>
+    <div class="text-center">
+      <button onclick="$('creditsModal').classList.add('hidden')" class="px-6 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-bold">Close Credits</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Drawer -->
+<div id="notifDrawer" class="hidden fixed top-16 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] glass rounded-2xl p-4 shadow-2xl border border-white/15 space-y-3">
+  <div class="flex items-center justify-between">
+    <span class="font-bold text-sm">🔔 Activity Notifications</span>
+    <button onclick="$('notifDrawer').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕</button>
+  </div>
+  <div id="notifList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass border border-white/20 text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-all"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* =========================================================
+   DATA: ALL WORLD SUBJECTS, TOPICS, LESSONS, MISSIONS, MARKET
+========================================================= */
+const SUBJECTS = [
+  'Mathematics','Physics','Chemistry','Biology','English Language','Literature in English',
+  'Economics','Commerce','Accounting','Government','CRS','IRS','Geography','Civic Education',
+  'Computer Science','Agricultural Science','History','Further Mathematics','French','Arabic',
+  'Hausa','Igbo','Yoruba','Psychology','Sociology','Law Basics','Medicine Basics','Engineering',
+  'Fine Art','Music','Physical Education','Environmental Science','Philosophy','Statistics',
+  'Astronomy','Data Science','Artificial Intelligence','Business Administration','Marketing','Ethics'
+];
+
+const TOPIC_MAP = {
+  Mathematics: ['Algebra & Quadratic Equations', 'Geometry & Trigonometry', 'Calculus Basics', 'Statistics & Probability'],
+  Physics: ["Newton's Laws of Motion", 'Waves & Optics', 'Electricity & Magnetism', 'Energy & Momentum'],
+  Chemistry: ['Atomic Structure & Bohr Model', 'Periodic Table', 'Chemical Bonding', 'Acids, Bases & Salts'],
+  Biology: ['Cell Structure & Organelles', 'Genetics & Evolution', 'Human Anatomy', 'Ecology'],
+  'English Language': ['Grammar & Concord', 'Comprehension', 'Lexis & Structure', 'Oral English'],
+  Economics: ['Demand & Supply', 'National Income', 'Money & Banking', 'International Trade']
+};
+
+const QUESTION_BANK = [
+  { s:'Physics', t:"Newton's Laws of Motion", q:"Which of Newton's laws states that an object remains at rest or uniform motion unless acted upon by an external force?", o:['First Law (Inertia)','Second Law (F=ma)','Third Law (Action-Reaction)','Law of Gravitation'], a:0, e:"Newton's First Law is the law of inertia: objects resist changes in their state of motion." },
+  { s:'Physics', t:"Newton's Laws of Motion", q:"Using F = ma, what force is required to accelerate a 5 kg mass at 3 m/s²?", o:['8 N','15 N','1.67 N','2 N'], a:1, e:"Force equals mass multiplied by acceleration: 5 kg × 3 m/s² = 15 N." },
+  { s:'Physics', t:"Waves & Optics", q:"What is the speed of light in a vacuum (approximately)?", o:['3 × 10⁶ m/s','3 × 10⁸ m/s','3 × 10⁵ m/s','340 m/s'], a:1, e:"Light travels at approximately 3.0 × 10⁸ m/s in a vacuum." },
+  { s:'Mathematics', t:"Algebra & Quadratic Equations", q:"Solve for x: 2x + 6 = 14", o:['x = 2','x = 4','x = 6','x = 10'], a:1, e:"Subtract 6 from both sides (2x = 8), then divide by 2 to get x = 4." },
+  { s:'Mathematics', t:"Geometry & Trigonometry", q:"In a right-angled triangle with legs 3 cm and 4 cm, what is the hypotenuse?", o:['5 cm','6 cm','7 cm','12 cm'], a:0, e:"By Pythagoras' theorem: √(3² + 4²) = √(9 + 16) = √25 = 5 cm." },
+  { s:'Chemistry', t:"Atomic Structure & Bohr Model", q:"Which subatomic particle carries a negative electric charge?", o:['Proton','Neutron','Electron','Nucleon'], a:2, e:"Electrons orbit the nucleus and carry a negative charge (-1)." },
+  { s:'Chemistry', t:"Acids, Bases & Salts", q:"What is the pH of pure water at 25°C?", o:['0','7','14','5'], a:1, e:"Pure water is neutral and has a pH of 7." },
+  { s:'Biology', t:"Cell Structure & Organelles", q:"Which organelle is known as the powerhouse of the cell?", o:['Nucleus','Ribosome','Mitochondrion','Chloroplast'], a:2, e:"Mitochondria generate ATP energy through cellular respiration." },
+  { s:'Biology', t:"Cell Structure & Organelles", q:"Which structure is found in plant cells but NOT in animal cells?", o:['Cell membrane','Cell wall','Cytoplasm','Nucleus'], a:1, e:"Plant cells have a rigid cellulose cell wall for structural support." },
+  { s:'English Language', t:"Grammar & Concord", q:"Choose the correct verb: 'Neither the teacher nor the students ____ present.'", o:['is','was','were','has'], a:2, e:"With 'neither...nor', the verb agrees with the nearer subject ('students' → plural 'were')." },
+  { s:'Economics', t:"Demand & Supply", q:"When the price of a normal good rises, ceteris paribus, the quantity demanded:", o:['Increases','Decreases','Stays the same','Doubles'], a:1, e:"By the law of demand, price and quantity demanded have an inverse relationship." },
+  { s:'Computer Science', t:"General", q:"What does CPU stand for?", o:['Central Processing Unit','Computer Power Unit','Core Program Utility','Control Print Unit'], a:0, e:"The CPU (Central Processing Unit) executes instructions in a computer." }
+];
+
+const LESSONS = [
+  {
+    id:'l1', subject:'Physics', chapter:'Chapter 1', title:"Newton's Laws of Motion",
+    body:`<p><b>1st Law (Inertia):</b> An object stays at rest or moves at constant velocity unless an unbalanced external force acts on it.</p>
+          <p><b>2nd Law (F = ma):</b> Acceleration depends on the net force and inversely on mass.</p>
+          <p><b>3rd Law (Action-Reaction):</b> Every action has an equal and opposite reaction.</p>`,
+    svg:`<svg viewBox="0 0 360 120" class="w-full max-w-md"><rect x="130" y="38" width="90" height="50" rx="8" fill="#7c5cff" fill-opacity="0.35" stroke="#00d4ff" stroke-width="2"/><text x="175" y="68" fill="#fff" font-size="14" text-anchor="middle" font-weight="bold">m = 5 kg</text><line x1="50" y1="63" x2="122" y2="63" stroke="#ff5277" stroke-width="3"/><polygon points="128,63 116,56 116,70" fill="#ff5277"/><text x="86" y="52" fill="#ff8fa3" font-size="12" text-anchor="middle">Friction</text><line x1="220" y1="63" x2="305" y2="63" stroke="#00e676" stroke-width="3"/><polygon points="312,63 298,56 298,70" fill="#00e676"/><text x="266" y="52" fill="#7dffb3" font-size="12" text-anchor="middle">Force F = ma</text><line x1="30" y1="90" x2="330" y2="90" stroke="#9ba8ca" stroke-width="2"/></svg>`
+  },
+  {
+    id:'l2', subject:'Mathematics', chapter:'Chapter 1', title:"Pythagoras' Theorem",
+    body:`<p>In any right-angled triangle, the square of the hypotenuse (<b>c</b>) equals the sum of the squares of the other two sides (<b>a</b> and <b>b</b>): <b>a² + b² = c²</b>.</p>
+          <p>Example: If a = 3 cm and b = 4 cm, then c = √(9 + 16) = <b>5 cm</b>.</p>`,
+    svg:`<svg viewBox="0 0 300 150" class="w-full max-w-sm"><polygon points="60,120 220,120 60,30" fill="#00d4ff" fill-opacity="0.2" stroke="#00d4ff" stroke-width="2.5"/><rect x="60" y="104" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.5"/><text x="42" y="80" fill="#eef2ff" font-size="14" font-weight="bold">a=3</text><text x="140" y="140" fill="#eef2ff" font-size="14" font-weight="bold" text-anchor="middle">b=4</text><text x="155" y="65" fill="#7c5cff" font-size="15" font-weight="bold">c=5</text></svg>`
+  },
+  {
+    id:'l3', subject:'Chemistry', chapter:'Chapter 1', title:'Atomic Structure (Bohr Model)',
+    body:`<p>An atom has a dense central <b>nucleus</b> containing positively charged <b>protons</b> and neutral <b>neutrons</b>.</p>
+          <p>Negatively charged <b>electrons</b> orbit the nucleus in energy shells (K, L, M).</p>`,
+    svg:`<svg viewBox="0 0 260 150" class="w-full max-w-xs"><circle cx="130" cy="75" r="18" fill="#7c5cff"/><text x="130" y="79" fill="#fff" font-size="10" text-anchor="middle" font-weight="bold">p⁺ n⁰</text><circle cx="130" cy="75" r="42" fill="none" stroke="#00d4ff" stroke-dasharray="4 3" stroke-width="1.8"/><circle cx="130" cy="75" r="64" fill="none" stroke="#a78bfa" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="172" cy="75" r="5" fill="#00e676"/><circle cx="88" cy="75" r="5" fill="#00e676"/><circle cx="130" cy="11" r="5" fill="#ffd166"/><text x="180" y="128" fill="#cbd5e1" font-size="11">Electron (e⁻)</text></svg>`
+  },
+  {
+    id:'l4', subject:'Biology', chapter:'Chapter 1', title:'Plant Cell Structure',
+    body:`<p>Plant cells have a rigid <b>cell wall</b> outside the membrane, a large central <b>vacuole</b>, <b>chloroplasts</b> for photosynthesis, and <b>mitochondria</b> for energy.</p>`,
+    svg:`<svg viewBox="0 0 320 140" class="w-full max-w-sm"><rect x="40" y="18" width="240" height="104" rx="18" fill="#00e676" fill-opacity="0.18" stroke="#00e676" stroke-width="3"/><rect x="52" y="28" width="216" height="84" rx="12" fill="#0b1024" fill-opacity="0.6" stroke="#00d4ff" stroke-width="1.5"/><ellipse cx="115" cy="70" rx="34" ry="20" fill="#00d4ff" fill-opacity="0.4"/><text x="115" y="74" fill="#fff" font-size="10" text-anchor="middle">Vacuole</text><circle cx="205" cy="60" r="16" fill="#7c5cff"/><text x="205" y="64" fill="#fff" font-size="9" text-anchor="middle">Nucleus</text><ellipse cx="220" cy="95" rx="14" ry="7" fill="#00e676"/><text x="160" y="135" fill="#9ba8ca" font-size="11" text-anchor="middle">Cell Wall • Vacuole • Nucleus • Chloroplast</text></svg>`
+  }
+];
+
+const MISSIONS = [
+  { id:'m1', title:'Mission 1: Force Awakens', subject:'Physics', reward:40, cost:15, desc:"Conquer Newton's Laws in a 5-question challenge." },
+  { id:'m2', title:'Mission 2: Triangle Mastery', subject:'Mathematics', reward:45, cost:15, desc:'Master algebra & Pythagoras to unlock XP.' },
+  { id:'m3', title:'Mission 3: Atomic Rescue', subject:'Chemistry', reward:50, cost:15, desc:'Stabilize the Bohr model with 5 fast answers.' },
+  { id:'m4', title:'Mission 4: Cell Defender', subject:'Biology', reward:50, cost:15, desc:'Protect the organelles and earn scholar coins.' }
+];
+
+const MARKET_ITEMS = [
+  { id:'hint50', name:'50/50 Hint Pack (+2)', price:30, icon:'💡', desc:'Removes 2 wrong options during quizzes.' },
+  { id:'timePlus', name:'Extra Time (+2 min)', price:25, icon:'⏱️', desc:'Adds bonus time to your next Test Mode.' },
+  { id:'themeEmerald', name:'Emerald Pro Theme', price:60, icon:'🌿', desc:'Unlocks a sleek emerald gradient look.' },
+  { id:'badgeScholar', name:'Golden Scholar Badge', price:80, icon:'🏆', desc:'Display elite status on your profile.' }
+];
+
+/* =========================================================
+   STATE & MULTI-ACCOUNT STORAGE (AUTO-SAVE)
+========================================================= */
+const STORAGE_KEY = 'interScholarProState_v1';
+
+function defaultAccount(name = 'Guest', age = 17, password = '') {
+  return {
+    id: 'acc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    name, age: Number(age) || 17, password,
+    coins: 100, xp: 0, hints: 2, bonusTime: 0,
+    scratchpad: '',
+    history: [],
+    inventory: [],
+    dailyPlan: [
+      { id:'d1', text:"Day 1 — Physics: Learn Newton's Laws of Motion", done:false },
+      { id:'d2', text:'Day 2 — Mathematics: Quadratic Equations & Pythagoras', done:false },
+      { id:'d3', text:'Day 3 — Chemistry: Atomic Structure & Bohr Model', done:false },
+      { id:'d4', text:'Day 4 — Biology: Plant & Animal Cell Organelles', done:false }
+    ],
+    settings: { theme:'default', customBg:'#151e45', slideshow:false, sound:true },
+    updated: false
+  };
+}
+
+let state = loadState();
+let slideshowTimer = null;
+let sessionSeconds = 30 * 60;
+let breakInterval = null;
+let quizState = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.accounts && parsed.accounts.length) return parsed;
+    }
+  } catch (e) {}
+  const guest = defaultAccount('Guest', 17, '');
+  return { activeId: guest.id, openCount: 0, accounts: [guest] };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const dot = $('sidebarSaveDot');
+    if (dot) dot.textContent = '● Saved';
+  } catch (e) {}
+}
+
+function currentAcc() {
+  return state.accounts.find(a => a.id === state.activeId) || state.accounts[0];
+}
+
+function playBeep(freq = 560, dur = 0.06) {
+  if (!currentAcc().settings.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0', 'pointer-events-none');
+  clearTimeout(window.__ispToast);
+  window.__ispToast = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2600);
+  playBeep(620, 0.05);
+}
+
+/* =========================================================
+   NAVIGATION & RENDERING
+========================================================= */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = $('view-' + name);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.nav === name);
+  });
+
+  const titles = {
+    dashboard:'Dashboard', quiz:'Quiz / CBT Exam', lessons:'Lessons & Diagrams',
+    game:'Game Mode', market:'Market / Shop', plan:'Daily Study Plan',
+    accounts:'Profiles & Accounts', settings:'Settings', about:'About & Credits'
+  };
+  $('headerTitle').textContent = titles[name] || 'Inter Scholar Pro';
+
+  // Renew coins when entering Game Mode if low (as requested)
+  if (name === 'game') {
+    const acc = currentAcc();
+    if (acc.coins < 60) {
+      acc.coins = 60;
+      saveState();
+      toast('🪙 Coins renewed to 60 for Game Mode!');
+    }
+    renderMissions();
+  }
+  if (name === 'market') renderMarket();
+  if (name === 'plan') renderPlan();
+  if (name === 'accounts') renderAccounts();
+  syncUI();
+}
+
+document.querySelectorAll('[data-nav]').forEach(btn => {
+  btn.addEventListener('click', () => showView(btn.dataset.nav));
+});
+
+function syncUI() {
+  const acc = currentAcc();
+  $('topUser').textContent = acc.name;
+  $('sideUser').textContent = acc.name;
+  $('bottomUser').textContent = acc.name;
+  $('mobileBottomUser').textContent = acc.name;
+  $('topAvatar').textContent = (acc.name || 'G').charAt(0).toUpperCase();
+
+  const age = acc.age || 17;
+  const ageGroup = age < 13 ? 'Junior Explorer' : age < 20 ? 'JAMB / High School Pro' : 'University / Adult Scholar';
+  $('topAgeGroup').textContent = ageGroup;
+  $('dashGreeting').textContent = `Welcome, ${acc.name}!`;
+  $('ageAdvice').textContent = age < 13
+    ? 'Fun mode active: start with Easy lessons and earn coins fast!'
+    : age < 20
+    ? 'Exam prep mode active: practice timed JAMB/WAEC CBT tests daily.'
+    : 'Mastery mode active: explore advanced topics, timed exams, and daily plans.';
+
+  $('topCoins').textContent = acc.coins;
+  $('statCoins').textContent = acc.coins;
+  $('gameCoins').textContent = acc.coins;
+  $('marketCoins').textContent = acc.coins;
+  $('statXp').textContent = acc.xp;
+  $('statLevel').textContent = Math.floor(acc.xp / 100) + 1;
+  $('statQuizzes').textContent = acc.history.length;
+  const avg = acc.history.length
+    ? Math.round(acc.history.reduce((s, h) => s + h.pct, 0) / acc.history.length)
+    : 0;
+  $('statAvg').textContent = avg + '%';
+  $('dashOpens').textContent = state.openCount;
+  $('setOpens').textContent = state.openCount;
+  $('calcNote').value = acc.scratchpad || '';
+  $('soundToggle').checked = acc.settings.sound !== false;
+  $('slideshowToggle').checked = !!acc.settings.slideshow;
+  $('proBadge').classList.toggle('hidden', !acc.updated);
+
+  // Dashboard previews
+  $('dashPlanPreview').innerHTML = acc.dailyPlan.slice(0, 3).map(p =>
+    `<div class="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10">
+       <span>${p.done ? '✅' : '⬜'}</span>
+       <span class="${p.done ? 'line-through text-slate-400' : ''}">${p.text}</span>
+     </div>`
+  ).join('');
+
+  $('dashHistoryPreview').innerHTML = acc.history.length
+    ? acc.history.slice(-3).reverse().map(h =>
+        `<div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10">
+           <span class="truncate pr-2">${h.subject} (${h.mode})</span>
+           <b class="${h.pct >= 50 ? 'text-emerald-300' : 'text-rose-300'}">${h.pct}%</b>
+         </div>`
+      ).join('')
+    : '<div class="text-slate-400 text-xs p-3 rounded-xl bg-white/5">No quizzes taken yet. Start one now!</div>';
+
+  renderNotifications();
+}
+
+/* =========================================================
+   QUIZ / CBT ENGINE
+========================================================= */
+function populateSubjects() {
+  $('qSubject').innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+  populateTopics();
+}
+function populateTopics() {
+  const s = $('qSubject').value;
+  const list = TOPIC_MAP[s] || ['Core Fundamentals', 'Key Principles', 'Practice Review'];
+  $('qTopic').innerHTML = list.map(t => `<option value="${t}">${t}</option>`).join('');
+}
+
+function buildQuestions(subject, topic, count) {
+  let pool = QUESTION_BANK.filter(q => q.s === subject);
+  if (pool.length < 3) pool = [...QUESTION_BANK];
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const base = pool[i % pool.length];
+    out.push({
+      ...base,
+      q: i < pool.length ? base.q : `[${subject} • ${topic}] ${base.q}`,
+      userAnswer: null,
+      hidden: []
+    });
+  }
+  return out;
+}
+
+function startQuiz(override = null) {
+  const acc = currentAcc();
+  const subject = override?.subject || $('qSubject').value;
+  const topic = override?.topic || $('qTopic').value;
+  const mode = override?.mode || $('qMode').value;
+  const count = Math.max(5, Math.min(50, override?.count || parseInt($('qCount').value, 10) || 10));
+  const mins = Math.max(1, parseInt($('qMinutes').value, 10) || 10);
+
+  quizState = {
+    subject, topic, mode, mission: override?.mission || null,
+    questions: buildQuestions(subject, topic, count),
+    idx: 0,
+    timeLeft: mode === 'test' ? (mins * 60 + (acc.bonusTime || 0) * 60) : 0,
+    timerId: null
+  };
+  if (mode === 'test' && acc.bonusTime) { acc.bonusTime = 0; saveState(); }
+
+  $('quizSetupCard').classList.add('hidden');
+  $('quizResultCard').classList.add('hidden');
+  $('quizRunnerCard').classList.remove('hidden');
+  $('runBadge').textContent = mode === 'test' ? 'Test / Exam Mode' : 'Practice Mode';
+  $('runMeta').textContent = `${subject} • ${topic}`;
+  $('runHints').textContent = acc.hints || 0;
+  $('runTimerWrap').classList.toggle('hidden', mode !== 'test');
+
+  if (mode === 'test') {
+    updateRunTimer();
+    quizState.timerId = setInterval(() => {
+      quizState.timeLeft--;
+      updateRunTimer();
+      if (quizState.timeLeft <= 5 && quizState.timeLeft >= 0) {
+        triggerSubmitCountdown();
+      }
+    }, 1000);
+  }
+  showView('quiz');
+  renderQuestion();
+}
+
+function startQuickShortTest() {
+  startQuiz({ count: 5, mode: 'practice' });
+}
+
+function updateRunTimer() {
+  if (!quizState) return;
+  const m = String(Math.floor(Math.max(0, quizState.timeLeft) / 60)).padStart(2, '0');
+  const s = String(Math.max(0, quizState.timeLeft) % 60).padStart(2, '0');
+  $('runTimer').textContent = `${m}:${s}`;
+}
+
+function renderQuestion() {
+  const q = quizState.questions[quizState.idx];
+  const total = quizState.questions.length;
+  $('runQIndex').textContent = `Question ${quizState.idx + 1} of ${total}`;
+  $('runQText').textContent = q.q;
+  $('runProgress').style.width = `${((quizState.idx + 1) / total) * 100}%`;
+  $('runExplainBox').classList.add('hidden');
+
+  $('runOptions').innerHTML = q.o.map((opt, i) => {
+    const isHidden = q.hidden.includes(i);
+    const selected = q.userAnswer === i;
+    let cls = 'bg-white/5 border-white/10 hover:bg-white/10';
+    if (quizState.mode === 'practice' && q.userAnswer !== null) {
+      if (i === q.a) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
+      else if (selected) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+    } else if (selected) {
+      cls = 'bg-violet-500/25 border-violet-400';
+    }
+    return `<button ${isHidden ? 'disabled style="opacity:0.2"' : ''} onclick="selectOption(${i})"
+      class="w-full text-left px-4 py-3 rounded-xl border transition text-sm font-medium ${cls}">
+      <span class="font-bold mr-2">${String.fromCharCode(65 + i)}.</span>${opt}
+    </button>`;
+  }).join('');
+
+  if (quizState.mode === 'practice' && q.userAnswer !== null) {
+    const ok = q.userAnswer === q.a;
+    $('runExplainBox').classList.remove('hidden');
+    $('runExplainBox').innerHTML = `<b class="${ok ? 'text-emerald-300' : 'text-rose-300'}">${ok ? '✅ Correct!' : '❌ Incorrect — Answer: ' + String.fromCharCode(65 + q.a)}</b><p class="mt-1 text-slate-300">${q.e}</p>`;
+  }
+
+  $('nextQBtn').textContent = quizState.idx === total - 1 ? 'Finish & Submit' : 'Next →';
+}
+
+function selectOption(i) {
+  quizState.questions[quizState.idx].userAnswer = i;
+  playBeep(500, 0.04);
+  renderQuestion();
+}
+
+function useFiftyFifty() {
+  const acc = currentAcc();
+  if ((acc.hints || 0) <= 0) { toast('No 50/50 hints left. Buy more in Market!'); return; }
+  const q = quizState.questions[quizState.idx];
+  if (q.hidden.length) return;
+  const wrong = [0,1,2,3].filter(x => x !== q.a).slice(0, 2);
+  q.hidden = wrong;
+  acc.hints--;
+  saveState();
+  $('runHints').textContent = acc.hints;
+  renderQuestion();
+  toast('💡 50/50 applied! 2 wrong options removed.');
+}
+
+function prevQuestion() { if (quizState.idx > 0) { quizState.idx--; renderQuestion(); } }
+function nextQuestion() {
+  if (quizState.idx < quizState.questions.length - 1) { quizState.idx++; renderQuestion(); }
+  else submitQuiz(false);
+}
+
+let submitRunning = false;
+function triggerSubmitCountdown() {
+  if (submitRunning) return;
+  submitRunning = true;
+  clearInterval(quizState.timerId);
+  $('submitOverlay').classList.remove('hidden');
+  let n = 5;
+  $('submitOverlayTitle').textContent = 'Time Almost Up — Submitting in...';
+  $('submitOverlayNum').textContent = n;
+  const t = setInterval(() => {
+    n--;
+    if (n >= 0) {
+      $('submitOverlayNum').textContent = n;
+    } else {
+      clearInterval(t);
+      $('submitOverlayTitle').textContent = 'Calculating score...';
+      $('submitOverlayNum').textContent = '⏳';
+      $('submitOverlaySub').textContent = 'Please wait 3 seconds...';
+      setTimeout(() => {
+        $('submitOverlay').classList.add('hidden');
+        submitRunning = false;
+        finalizeQuizScore();
+      }, 3000);
+    }
+  }, 1000);
+}
+
+function submitQuiz(fromTimer) {
+  if (!quizState) return;
+  clearInterval(quizState.timerId);
+  if (fromTimer) return triggerSubmitCountdown();
+  finalizeQuizScore();
+}
+
+function finalizeQuizScore() {
+  const acc = currentAcc();
+  const total = quizState.questions.length;
+  let correct = 0;
+  quizState.questions.forEach(q => { if (q.userAnswer === q.a) correct++; });
+  const pct = Math.round((correct / total) * 100);
+  const passed = pct >= 50;
+
+  let noteMsg = '';
+  if (quizState.mission) {
+    const m = MISSIONS.find(x => x.id === quizState.mission);
+    if (passed) { acc.coins += m.reward; acc.xp += 35; noteMsg = `Mission passed! +${m.reward} coins & +35 XP`; }
+    else { acc.coins = Math.max(0, acc.coins - m.cost); noteMsg = `Mission failed. Retry deducts ${m.cost} coins.`; }
+  } else {
+    const earned = Math.round(correct * 5);
+    acc.coins += earned;
+    acc.xp += earned;
+    noteMsg = `You earned +${earned} coins & +${earned} XP!`;
+  }
+
+  acc.history.push({ subject: quizState.subject, mode: quizState.mode, correct, total, pct, date: new Date().toLocaleDateString() });
+  saveState();
+  syncUI();
+
+  $('quizRunnerCard').classList.add('hidden');
+  $('quizResultCard').classList.remove('hidden');
+  $('resBadge').textContent = passed ? 'PASS 🎉' : 'TRY AGAIN';
+  $('resBadge').className = `inline-block px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 ${passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
+  $('resScore').textContent = `${correct} / ${total} (${pct}%)`;
+  $('resSummary').textContent = noteMsg;
+  $('resReview').innerHTML = quizState.questions.map((q, i) => `
+    <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+      <div class="font-bold">${i+1}. ${q.q}</div>
+      <div class="mt-1 ${q.userAnswer===q.a?'text-emerald-300':'text-rose-300'}">
+        Your answer: ${q.userAnswer!==null ? String.fromCharCode(65+q.userAnswer) : 'None'} • Correct: ${String.fromCharCode(65+q.a)}
+      </div>
+      <div class="text-slate-400 mt-0.5">${q.e}</div>
+    </div>`).join('');
+  quizState = null;
+}
+
+function resetQuizUI() {
+  $('quizResultCard').classList.add('hidden');
+  $('quizRunnerCard').classList.add('hidden');
+  $('quizSetupCard').classList.remove('hidden');
+}
+
+/* =========================================================
+   LESSONS, MISSIONS, MARKET, DAILY PLAN
+========================================================= */
+let activeLesson = null;
+function renderLessons() {
+  $('lessonCards').innerHTML = LESSONS.map(l => `
+    <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300">${l.subject} • ${l.chapter}</span>
+        <h3 class="font-bold text-lg mt-2">${l.title}</h3>
+      </div>
+      <button onclick="openLesson('${l.id}')" class="btn-primary px-4 py-2 rounded-xl text-xs w-full">Open Lesson & Diagram</button>
+    </div>`).join('');
+}
+
+function openLesson(id) {
+  activeLesson = LESSONS.find(l => l.id === id);
+  if (!activeLesson) return;
+  $('lrTag').textContent = `${activeLesson.subject} • ${activeLesson.chapter}`;
+  $('lrTitle').textContent = activeLesson.title;
+  $('lrDiagram').innerHTML = activeLesson.svg;
+  $('lrBody').innerHTML = activeLesson.body;
+  $('lessonReader').classList.remove('hidden');
+  $('lessonReader').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function takeLessonShortTest() {
+  if (!activeLesson) return;
+  startQuiz({ subject: activeLesson.subject, topic: activeLesson.title, count: 5, mode: 'practice' });
+}
+
+function renderMissions() {
+  $('missionGrid').innerHTML = MISSIONS.map(m => `
+    <div class="glass rounded-2xl p-5 space-y-3">
+      <div class="text-xs font-bold text-amber-300">Reward: +${m.reward} 🪙 • Retry Cost: ${m.cost} 🪙</div>
+      <h3 class="font-extrabold text-lg">${m.title}</h3>
+      <p class="text-xs text-slate-300">${m.desc}</p>
+      <button onclick="startQuiz({subject:'${m.subject}',topic:'${m.title}',count:5,mode:'test',mission:'${m.id}'})" class="btn-primary w-full py-2.5 rounded-xl text-xs">Launch Mission</button>
+    </div>`).join('');
+}
+
+function renderMarket() {
+  const acc = currentAcc();
+  $('marketGrid').innerHTML = MARKET_ITEMS.map(item => `
+    <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-3">
+      <div>
+        <div class="text-3xl mb-2">${item.icon}</div>
+        <h3 class="font-bold">${item.name}</h3>
+        <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+      </div>
+      <button onclick="buyItem('${item.id}')" class="btn-primary py-2 rounded-xl text-xs">
+        Buy for ${item.price} 🪙
+      </button>
+    </div>`).join('');
+}
+
+function buyItem(id) {
+  const acc = currentAcc();
+  const item = MARKET_ITEMS.find(x => x.id === id);
+  if (!item) return;
+  if (acc.coins < item.price) { toast('Not enough coins! Pass missions or quizzes.'); return; }
+  acc.coins -= item.price;
+  if (id === 'hint50') acc.hints = (acc.hints || 0) + 2;
+  if (id === 'timePlus') acc.bonusTime = (acc.bonusTime || 0) + 2;
+  if (id === 'themeEmerald') applyTheme('emerald');
+  if (!acc.inventory.includes(id)) acc.inventory.push(id);
+  saveState(); syncUI();
+  toast(`Purchased ${item.name}!`);
+}
+
+function renderPlan() {
+  const acc = currentAcc();
+  $('planList').innerHTML = acc.dailyPlan.map(p => `
+    <label class="glass rounded-2xl p-4 flex items-center gap-3 cursor-pointer">
+      <input type="checkbox" ${p.done?'checked':''} onchange="togglePlan('${p.id}')" class="w-4 h-4 accent-emerald-500">
+      <span class="text-sm ${p.done?'line-through text-slate-400':''}">${p.text}</span>
+    </label>`).join('');
+}
+function togglePlan(id) {
+  const p = currentAcc().dailyPlan.find(x => x.id === id);
+  if (p) { p.done = !p.done; saveState(); renderPlan(); syncUI(); }
+}
+function addCustomPlan() {
+  const text = prompt('Enter daily study target (e.g. Day 5 — Economics: Demand & Supply):');
+  if (text && text.trim()) {
+    currentAcc().dailyPlan.push({ id:'p_' + Date.now(), text:text.trim(), done:false });
+    saveState(); renderPlan(); syncUI(); toast('Added to Daily Study Plan!');
+  }
+}
+
+/* =========================================================
+   ACCOUNTS, SETTINGS, THEMES, UPDATE, BREAK, CREDITS
+========================================================= */
+function createAccount() {
+  const name = $('accName').value.trim();
+  if (!name) { toast('Please enter a username.'); return; }
+  const acc = defaultAccount(name, $('accAge').value, $('accPass').value);
+  state.accounts.push(acc);
+  state.activeId = acc.id;
+  saveState();
+  $('accName').value = ''; $('accAge').value = ''; $('accPass').value = '';
+  renderAccounts(); syncUI();
+  toast(`Created & switched to ${acc.name}!`);
+}
+
+function renderAccounts() {
+  $('accountsGrid').innerHTML = state.accounts.map(a => `
+    <div class="glass rounded-2xl p-4 space-y-2 ${a.id===state.activeId?'border-cyan-400':''}">
+      <div class="flex items-center justify-between">
+        <div class="font-bold">${a.name} ${a.password?'🔒':''}</div>
+        ${a.id===state.activeId?'<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">ACTIVE</span>':''}
+      </div>
+      <div class="text-xs text-slate-400">Age: ${a.age} • 🪙 ${a.coins} • ${a.xp} XP</div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="switchAccount('${a.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold">Switch</button>
+        <button onclick="deleteAccount('${a.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function switchAccount(id) {
+  const acc = state.accounts.find(a => a.id === id);
+  if (!acc) return;
+  if (acc.password) {
+    const p = prompt(`Enter password for ${acc.name}:`);
+    if (p !== acc.password) { toast('Incorrect password.'); return; }
+  }
+  state.activeId = id;
+  saveState(); applyTheme(acc.settings.theme); renderAccounts(); syncUI();
+  toast(`Switched to ${acc.name}`);
+}
+
+function deleteAccount(id) {
+  if (state.accounts.length <= 1) { toast('At least one account must remain.'); return; }
+  if (!confirm('Delete this account and its saved progress?')) return;
+  state.accounts = state.accounts.filter(a => a.id !== id);
+  if (state.activeId === id) state.activeId = state.accounts[0].id;
+  saveState(); renderAccounts(); syncUI(); toast('Account deleted.');
+}
+
+const THEMES = {
+  default: ['#090d20', '#151e45'],
+  emerald: ['#051d1a', '#0c3b35'],
+  crimson: ['#210912', '#421226'],
+  ocean:   ['#06182c', '#0d3659']
+};
+
+function applyTheme(name) {
+  const pair = THEMES[name] || THEMES.default;
+  document.documentElement.style.setProperty('--bg-a', pair[0]);
+  document.documentElement.style.setProperty('--bg-b', pair[1]);
+  currentAcc().settings.theme = name;
+  saveState();
+}
+
+function setCustomBg(hex) {
+  document.documentElement.style.setProperty('--bg-b', hex);
+  currentAcc().settings.customBg = hex;
+  saveState();
+}
+
+function toggleSlideshow(on) {
+  currentAcc().settings.slideshow = on;
+  saveState();
+  clearInterval(slideshowTimer);
+  if (on) {
+    const keys = Object.keys(THEMES);
+    let i = 0;
+    slideshowTimer = setInterval(() => { i = (i + 1) % keys.length; applyTheme(keys[i]); }, 4500);
+    toast('Background color slideshow enabled');
+  }
+}
+
+function toggleSound(on) { currentAcc().settings.sound = on; saveState(); playBeep(); }
+
+function resetCurrentAccountData() {
+  if (!confirm('Reset all quiz history, coins, notes, and plans for this account?')) return;
+  const old = currentAcc();
+  const fresh = defaultAccount(old.name, old.age, old.password);
+  fresh.id = old.id;
+  const idx = state.accounts.findIndex(a => a.id === old.id);
+  state.accounts[idx] = fresh;
+  saveState(); syncUI(); toast('Account data reset.');
+}
+
+function openUpdateModal() { $('updateModal').classList.remove('hidden'); }
+function runAppUpdate() {
+  $('updateStartBtn').disabled = true;
+  $('updateCloseBtn').disabled = true;
+  let sec = 0;
+  const t = setInterval(() => {
+    sec++;
+    const pct = sec * 10;
+    const mb = (24.5 * (pct / 100)).toFixed(1);
+    $('updateBar').style.width = pct + '%';
+    $('updateStatus').textContent = `Downloading... ${mb} / 24.5 MB (${pct}%)`;
+    if (sec >= 10) {
+      clearInterval(t);
+      currentAcc().updated = true;
+      applyTheme('ocean');
+      saveState(); syncUI();
+      $('updateStartBtn').disabled = false;
+      $('updateCloseBtn').disabled = false;
+      $('updateModal').classList.add('hidden');
+      toast('✨ Updated to Inter Scholar Pro v2.0! All data preserved.');
+    }
+  }, 1000);
+}
+
+function triggerBreakOverlay() {
+  $('breakOverlay').classList.remove('hidden');
+  let s = 60;
+  $('breakCountdown').textContent = s;
+  clearInterval(breakInterval);
+  breakInterval = setInterval(() => {
+    s--;
+    $('breakCountdown').textContent = s;
+    if (s <= 0) endBreak();
+  }, 1000);
+}
+function endBreak() {
+  clearInterval(breakInterval);
+  $('breakOverlay').classList.add('hidden');
+  sessionSeconds = 30 * 60;
+}
+
+function openCredits() { $('creditsModal').classList.remove('hidden'); }
+function openNotifDrawer() { $('notifDrawer').classList.toggle('hidden'); }
+function renderNotifications() {
+  const acc = currentAcc();
+  const items = [
+    `👋 Welcome back, ${acc.name}! You have ${acc.coins} coins.`,
+    `📅 Daily Plan: ${acc.dailyPlan.filter(p=>!p.done).length} task(s) left today.`,
+    `🔄 App Opens: ${state.openCount}/30 until automatic v2.0 update prompt.`
+  ];
+  $('notifList').innerHTML = items.map(t => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10">${t}</div>`).join('');
+  $('notifBadge').textContent = items.length;
+}
+
+/* =========================================================
+   FLOATING CALCULATOR & SCRATCHPAD
+========================================================= */
+let calcExpr = '';
+function toggleCalc(forceMin) {
+  const w = $('calcWidget');
+  const min = typeof forceMin === 'boolean' ? forceMin : !w.classList.contains('minimized');
+  w.classList.toggle('minimized', min);
+  $('calcToggleIcon').textContent = min ? '▲ Open' : '▼ Minimize';
+}
+function calcKey(k) {
+  if (k === 'C') calcExpr = '';
+  else calcExpr += k;
+  $('calcDisplay').value = calcExpr || '0';
+}
+function calcEval() {
+  try {
+    const safe = calcExpr.replace(/[^0-9+\-*/().]/g, '');
+    const res = Function(`"use strict";return (${safe || 0})`)();
+    calcExpr = String(res);
+    $('calcDisplay').value = calcExpr;
+  } catch (e) {
+    $('calcDisplay').value = 'Error';
+    calcExpr = '';
+  }
+}
+function saveScratchpad() {
+  currentAcc().scratchpad = $('calcNote').value;
+  saveState();
+  $('noteSaveStatus').textContent = 'Auto-saved';
+}
+
+/* =========================================================
+   BOOT SEQUENCE
+========================================================= */
+window.addEventListener('load', () => {
+  state.openCount = (state.openCount || 0) + 1;
+  saveState();
+
+  populateSubjects();
+  renderLessons();
+  applyTheme(currentAcc().settings.theme || 'default');
+  if (currentAcc().settings.slideshow) toggleSlideshow(true);
+  syncUI();
+
+  // Hide splash screen
+  setTimeout(() => {
+    $('splash').classList.add('hide');
+    if (state.openCount === 30) openUpdateModal();
+  }, 1900);
+
+  // 30-Minute Session Break Timer
+  setInterval(() => {
+    if (!$('breakOverlay').classList.contains('hidden')) return;
+    sessionSeconds--;
+    const m = String(Math.floor(Math.max(0, sessionSeconds) / 60)).padStart(2, '0');
+    const s = String(Math.max(0, sessionSeconds) % 60).padStart(2, '0');
+    $('sessionTimerDisplay').textContent = `${m}:${s}`;
+    if (sessionSeconds <= 0) triggerBreakOverlay();
+  }, 1000);
+});
+</script>
+</body>
+</html>
